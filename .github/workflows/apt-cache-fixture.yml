@@ -18,7 +18,7 @@ jobs:
         run: |
           echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
           echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
-      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@72d39a740b1d46f105919f17628ca382160f98e5 # PR 58
         with:
           mode: write
           image-os: ${{ steps.image.outputs.os }}
@@ -28,7 +28,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --reinstall sl
           compgen -G "$HOME/.cache/apt-ci/archives/*.deb" >/dev/null
-      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@72d39a740b1d46f105919f17628ca382160f98e5 # PR 58
         with:
           mode: save
           image-os: ${{ steps.image.outputs.os }}
@@ -46,7 +46,7 @@ jobs:
         run: |
           echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
           echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
-      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@72d39a740b1d46f105919f17628ca382160f98e5 # PR 58
         with:
           mode: restore
           image-os: ${{ steps.image.outputs.os }}
@@ -68,7 +68,7 @@ jobs:
         run: |
           echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
           echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
-      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@72d39a740b1d46f105919f17628ca382160f98e5 # PR 58
         with:
           mode: write
           image-os: ${{ steps.image.outputs.os }}
@@ -79,7 +79,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --reinstall sl
           sudo python3 tests/tamper_apt_cache.py "$HOME/.cache/apt-ci/archives"
-      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@72d39a740b1d46f105919f17628ca382160f98e5 # PR 58
         with:
           mode: save
           image-os: ${{ steps.image.outputs.os }}
