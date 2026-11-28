@@ -18,7 +18,7 @@ jobs:
         run: |
           echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
           echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
-      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@e13c60c545cf1f47f22864879de4b2cbd87b5801 # PR 58
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
         with:
           mode: write
           image-os: ${{ steps.image.outputs.os }}
@@ -28,6 +28,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --reinstall sl
           compgen -G "$HOME/.cache/apt-ci/archives/*.deb" >/dev/null
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
+        with:
+          mode: save
+          image-os: ${{ steps.image.outputs.os }}
+          image-version: ${{ steps.image.outputs.version }}
 
   warm:
     needs: cold
@@ -41,7 +46,7 @@ jobs:
         run: |
           echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
           echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
-      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@e13c60c545cf1f47f22864879de4b2cbd87b5801 # PR 58
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
         with:
           mode: restore
           image-os: ${{ steps.image.outputs.os }}
@@ -51,3 +56,53 @@ jobs:
           compgen -G "$HOME/.cache/apt-ci/archives/*.deb" >/dev/null
           sudo apt-get update
           sudo apt-get install -y --reinstall --no-download sl
+
+  poison:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Identify runner image
+        id: image
+        run: |
+          echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
+          echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
+        with:
+          mode: write
+          image-os: ${{ steps.image.outputs.os }}
+          image-version: ${{ steps.image.outputs.version }}
+          variant: tampered
+      - name: Tamper with the downloaded archive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --reinstall sl
+          sudo python3 tests/tamper_apt_cache.py "$HOME/.cache/apt-ci/archives"
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
+        with:
+          mode: save
+          image-os: ${{ steps.image.outputs.os }}
+          image-version: ${{ steps.image.outputs.version }}
+          variant: tampered
+
+  reject-poison:
+    needs: poison
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Identify runner image
+        id: image
+        run: |
+          echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
+          echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - uses: openwisp/openwisp-actions/.github/actions/apt-cache@a004ca5fbaaa4f547071570d7dfe735eb0cbb9d3 # PR 58
+        with:
+          mode: restore
+          image-os: ${{ steps.image.outputs.os }}
+          image-version: ${{ steps.image.outputs.version }}
+          variant: tampered
+      - name: Confirm tampered archive was rejected
+        run: '! compgen -G "$HOME/.cache/apt-ci/archives/sl_*.deb" >/dev/null'
