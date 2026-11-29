@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: openwisp/openwisp-actions
-          ref: dc09c0348b536366d8ddec104b3833be0876cb30
+          ref: 577319331ef01061cac15b224886893ce91cff35
           path: openwisp-actions
           persist-credentials: false
       - name: Exercise PostgreSQL review setup
