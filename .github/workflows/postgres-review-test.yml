@@ -1,0 +1,28 @@
+name: PostgreSQL review service test
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postgres-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Verify review PostgreSQL setup
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openwisp/openwisp-actions
+          ref: dc09c0348b536366d8ddec104b3833be0876cb30
+          path: openwisp-actions
+          persist-credentials: false
+      - name: Exercise PostgreSQL review setup
+        run: ./tests/verify_review_postgres.sh
