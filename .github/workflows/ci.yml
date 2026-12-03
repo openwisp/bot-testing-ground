@@ -15,9 +15,13 @@ concurrency:
 
 jobs:
   test:
-    name: Tests
+    name: Tests (${{ matrix.scenario }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [quick, cancel]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,9 +48,9 @@ jobs:
       - name: Run tests
         run: ./runtests -q
       - name: Complete the requested fixture scenario
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && matrix.scenario == 'cancel'
         env:
           FAIL_SCENARIO: ${{ contains(github.head_ref, 'ci-aware-failure') }}
         run: |
-          sleep 90
+          sleep 300
           test "$FAIL_SCENARIO" != true
