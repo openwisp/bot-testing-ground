@@ -36,7 +36,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --reinstall sl
-          compgen -G "$HOME/.cache/apt-ci/archives/sl_*.deb" >/dev/null
+          compgen -G "$HOME/.cache/apt-ci/archives/sl_*.deb" >/dev/null || {
+            echo "::error::Missing sl archive in $HOME/.cache/apt-ci/archives"; exit 1;
+          }
       - name: Save APT downloads
         uses: openwisp/openwisp-actions/.github/actions/apt-cache@0617d6c25a423dd924c1bfba3845e9c127260464 # zizmor: ignore[stale-action-refs]
         with:
@@ -67,7 +69,9 @@ jobs:
           variant: ci-test-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Install package without downloading
         run: |
-          compgen -G "$HOME/.cache/apt-ci/archives/sl_*.deb" >/dev/null
+          compgen -G "$HOME/.cache/apt-ci/archives/sl_*.deb" >/dev/null || {
+            echo "::error::Missing sl archive in $HOME/.cache/apt-ci/archives"; exit 1;
+          }
           sudo apt-get install -y --reinstall --no-download sl
       - name: Save APT downloads
         uses: openwisp/openwisp-actions/.github/actions/apt-cache@0617d6c25a423dd924c1bfba3845e9c127260464 # zizmor: ignore[stale-action-refs]
