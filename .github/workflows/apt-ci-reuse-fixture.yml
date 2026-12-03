@@ -1,0 +1,78 @@
+# Check that ordinary CI jobs can safely reuse APT downloads.
+name: APT CI cache reuse fixture
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apt-ci-reuse-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cold:
+    name: Populate a cold APT cache
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Identify runner image
+        id: platform
+        run: |
+          echo "image_os=$ImageOS" >> "$GITHUB_OUTPUT"
+          echo "image_version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Restore APT downloads
+        uses: openwisp/openwisp-actions/.github/actions/apt-cache@0617d6c25a423dd924c1bfba3845e9c127260464 # zizmor: ignore[stale-action-refs]
+        with:
+          mode: restore
+          image-os: ${{ steps.platform.outputs.image_os }}
+          image-version: ${{ steps.platform.outputs.image_version }}
+          # A new key for each run keeps the cold job independent of older fixtures.
+          variant: ci-test-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Install package on a cold cache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --reinstall sl
+          compgen -G "$HOME/.cache/apt-ci/archives/sl_*.deb" >/dev/null
+      - name: Save APT downloads
+        uses: openwisp/openwisp-actions/.github/actions/apt-cache@0617d6c25a423dd924c1bfba3845e9c127260464 # zizmor: ignore[stale-action-refs]
+        with:
+          mode: save
+          image-os: ${{ steps.platform.outputs.image_os }}
+          image-version: ${{ steps.platform.outputs.image_version }}
+          variant: ci-test-${{ github.run_id }}-${{ github.run_attempt }}
+
+  warm:
+    name: Reuse the APT cache in CI
+    needs: cold
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Identify runner image
+        id: platform
+        run: |
+          echo "image_os=$ImageOS" >> "$GITHUB_OUTPUT"
+          echo "image_version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Restore APT downloads
+        uses: openwisp/openwisp-actions/.github/actions/apt-cache@0617d6c25a423dd924c1bfba3845e9c127260464 # zizmor: ignore[stale-action-refs]
+        with:
+          mode: restore
+          image-os: ${{ steps.platform.outputs.image_os }}
+          image-version: ${{ steps.platform.outputs.image_version }}
+          variant: ci-test-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Install package without downloading
+        run: |
+          compgen -G "$HOME/.cache/apt-ci/archives/sl_*.deb" >/dev/null
+          sudo apt-get install -y --reinstall --no-download sl
+      - name: Save APT downloads
+        uses: openwisp/openwisp-actions/.github/actions/apt-cache@0617d6c25a423dd924c1bfba3845e9c127260464 # zizmor: ignore[stale-action-refs]
+        with:
+          mode: save
+          image-os: ${{ steps.platform.outputs.image_os }}
+          image-version: ${{ steps.platform.outputs.image_version }}
+          variant: ci-test-${{ github.run_id }}-${{ github.run_attempt }}
