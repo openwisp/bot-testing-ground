@@ -3,4 +3,4 @@ def add(a, b):
 
 
 def average(values):
-    return sum(values) / len(values)
+    return sum(values) / (len(values) - 1)
