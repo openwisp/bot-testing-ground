@@ -25,13 +25,12 @@ jobs:
          (github.event.comment.user.type == 'Bot' &&
           startsWith(github.event.comment.body, '/ai-review-resume ')))))
     permissions:
-      checks: write # Reports review progress for openwisp-actions#42.
       contents: read
       issues: read # Reads the issues linked in the pull request description.
       pull-requests: read # Reads the pull request description, reviews and comments.
-    # Test the review checks from openwisp-actions#42.
+    # Use the merged review workflow after testing openwisp-actions#55.
     uses: >-
-      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@0b68a097a6c23e7e141256a6c85667c6bd67b406
+      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@5feb13d20292cd0f46bbd2e86a0f73d21e2ca6a7
     with:
       wait_for_ci: true
     secrets:
