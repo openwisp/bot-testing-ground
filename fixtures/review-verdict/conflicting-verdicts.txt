@@ -1,0 +1,2 @@
+{"verdict":"Issues found","title":"Draft","summary":"Input validation is missing.","comments":[{"severity":"P1","file":"example.py","line":1,"title":"Missing validation","body":"The input is not checked."}]}
+{"verdict":"No issues found","title":"Final review","summary":"No issues found."}
