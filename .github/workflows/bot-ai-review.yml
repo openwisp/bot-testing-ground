@@ -28,9 +28,9 @@ jobs:
       contents: read
       issues: read # Reads the issues linked in the pull request description.
       pull-requests: read # Reads the pull request description, reviews and comments.
-    # Use the merged review workflow after testing openwisp-actions#55.
+    # Test openwisp-actions#72 before the fix.
     uses: >-
-      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@5feb13d20292cd0f46bbd2e86a0f73d21e2ca6a7
+      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@6480736f330ec6bff58a5ffde6c24a37cfa34a48
     with:
       wait_for_ci: true
     secrets:
