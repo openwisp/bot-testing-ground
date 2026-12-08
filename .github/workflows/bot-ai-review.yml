@@ -28,9 +28,9 @@ jobs:
       contents: read
       issues: read # Reads the issues linked in the pull request description.
       pull-requests: read # Reads the pull request description, reviews and comments.
-    # Test openwisp-actions#51 with saved model replies.
+    # Test the openwisp-actions#51 fix with saved model replies.
     uses: >-
-      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@7e995be3c6452f86e236f038e231f27fd5a7e8df
+      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@9d7ac651459c55287e92b9aee0c7b96f10f31360
     with:
       wait_for_ci: true
     secrets:
