@@ -1,0 +1,25 @@
+# Exercise the proposed AI review monitor on a GitHub-hosted runner.
+name: Test AI review memory diagnostics
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openwisp/openwisp-actions
+          ref: f6b161b4808b4598e12e9596f05530c80a8ef78e
+          persist-credentials: false
+      - name: Monitor a short-lived process
+        run: |
+          sleep 3 &
+          bash .github/actions/bot-ai-review/reusable/monitor_resources.sh "$!" 1 | tee /tmp/monitor-output
+          grep -E 'memory [0-9]+/[0-9]+ MiB used, [0-9]+ MiB available' /tmp/monitor-output
+          grep -E 'Processes by RSS \(PID/PPID/KiB/name, review PID [0-9]+\):' /tmp/monitor-output
