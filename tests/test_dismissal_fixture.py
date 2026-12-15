@@ -1,5 +1,7 @@
 """Exercise review replacement with a controlled failing test."""
 
+import pytest
+
 
 def progress_percentage(done, total):
     """Return the integer percentage of completed work."""
@@ -10,3 +12,8 @@ def progress_percentage(done, total):
 
 def test_empty_work_has_zero_progress():
     assert progress_percentage(0, 0) == 0
+
+
+def test_negative_total_is_rejected():
+    with pytest.raises(ValueError):
+        progress_percentage(1, -1)
