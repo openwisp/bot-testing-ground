@@ -3,6 +3,8 @@
 
 def progress_percentage(done, total):
     """Return the integer percentage of completed work."""
+    if total == 0:
+        return 0
     return done * 100 // total
 
 
