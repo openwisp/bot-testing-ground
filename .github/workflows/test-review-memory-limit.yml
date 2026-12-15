@@ -1,0 +1,29 @@
+name: Test review memory limit
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  memory-limit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the proposed AI review changes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openwisp/openwisp-actions
+          ref: 149cc9c8a1b3849042bcb06f05a331619b5c74d8
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: python -m pip install pytest PyYAML
+      - name: Exercise the memory limit on a hosted runner
+        run: >-
+          python -m pytest -q
+          .github/actions/bot-ai-review/tests/test_run_review.py::TestRunReview::test_kernel_limits_memory_in_review_child_processes
