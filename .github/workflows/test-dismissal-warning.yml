@@ -1,0 +1,24 @@
+name: Test dismissal warning
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dismissal-warning:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the proposed review script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openwisp/openwisp-actions
+          ref: 0a79195c041c60fc4f3da21891aacaa64bc99b24
+          persist-credentials: false
+      - name: Install pytest
+        run: python -m pip install pytest
+      - name: Exercise a rejected dismissal
+        run: >-
+          python -m pytest -q .github/actions/bot-ai-review/tests/test_publish.py
+          -k dismissal_warning_links_review_and_reports_http_status
