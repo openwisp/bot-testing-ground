@@ -28,9 +28,8 @@ jobs:
       contents: read
       issues: read # Reads the issues linked in the pull request description.
       pull-requests: read # Reads the pull request description, reviews and comments.
-    # Temporarily exercise the memory limit before openwisp-actions#80 is merged.
     uses: >-
-      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@e6fbf2a149673ea4518ecfd34521b8118e01610e
+      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@b2eb63fbd8a6886c71fcf04a8e0e05255617a4ed
     with:
       wait_for_ci: true
     secrets:
