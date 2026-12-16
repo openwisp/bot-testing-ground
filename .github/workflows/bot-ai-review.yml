@@ -29,7 +29,7 @@ jobs:
       issues: read # Reads the issues linked in the pull request description.
       pull-requests: read # Reads the pull request description, reviews and comments.
     uses: >-
-      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@bbcd1e82b3781edefcd54b6deb4dbb9a97fb135f
+      openwisp/openwisp-actions/.github/workflows/reusable-bot-ai-review.yml@16ab1e78d9f96642c5e70cbf199808976144a7c3
     with:
       wait_for_ci: true
     secrets:
